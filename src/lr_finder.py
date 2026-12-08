@@ -1,3 +1,22 @@
+"""
+Learning rate finder utility for fine-tuning setup.
+
+Provides:
+- learning_rate_finder: sweeps a sequence of candidate learning rates over a set
+  number of steps, recording average loss per learning rate to help select an optimal LR.
+
+Usage Example:
+    from src.lr_finder import learning_rate_finder
+
+    lrs = [1e-6, 5e-6, 1e-5, 5e-5, 1e-4]
+    results = learning_rate_finder(trainer, train_dataset, lr_range=lrs, num_steps=50)
+    print("LR sweep results:", results)
+
+Caveats:
+- Mutates trainer.args.learning_rate during sweep and restores original value when finished.
+- Resets optimizer learning rate per candidate value.
+- Optional plotting requires matplotlib.
+"""
 import torch
 from transformers import Trainer, TrainingArguments
 from typing import Any, Dict, List
