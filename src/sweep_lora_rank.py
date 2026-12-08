@@ -1,3 +1,23 @@
+"""
+Utility for generating LoRA rank hyperparameter sweep configurations.
+
+Provides:
+- sweep_lora_rank: takes a base TrainConfig and a list of rank integer values,
+  returning a list of TrainConfig objects with customized lora_r and distinct output directories.
+
+Usage Example:
+    from src.config import TrainConfig
+    from src.sweep_lora_rank import sweep_lora_rank
+
+    base_cfg = TrainConfig()
+    configs = sweep_lora_rank(base_cfg, rank_values=[8, 16, 32, 64])
+    for cfg in configs:
+        print(cfg.lora_r, cfg.output_dir)
+
+Caveats:
+- Performs deep copies of the base configuration to avoid side-effects across runs.
+- Output directories are automatically assigned unique subpaths based on rank.
+"""
 from typing import List
 from src.config import TrainConfig
 import copy
@@ -10,10 +30,12 @@ def sweep_lora_rank(
 ) -> List[TrainConfig]:
     """
     Generates a list of TrainConfig instances for a sweep over LoRA rank values.
+
     Args:
         base_config: starting TrainConfig
         rank_values: list of LoRA rank integers to sweep
         output_dir_prefix: directory prefix for output dirs
+
     Returns:
         List of TrainConfig instances, each with a different lora_r and unique output_dir
     """
@@ -25,7 +47,7 @@ def sweep_lora_rank(
         configs.append(cfg)
     return configs
 
-# Example usage:
+
 if __name__ == "__main__":
     default_cfg = TrainConfig()
     sweep_values = [8, 16, 32, 64]
