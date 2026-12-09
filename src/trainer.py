@@ -7,13 +7,13 @@ This module provides:
 - TrainingArguments setup: batch size, epochs, learning rate, gradient accumulation, checkpointing, etc.
 - MinimalTrainer class: wraps HF Trainer and exposes .train() for easy experiment runs
 - Support for resuming from checkpoint and memory-efficient training
-- Utility: count_model_parameters(model, trainable_only=False) for parameter statistics (new)
+- Utility: count_model_parameters(model, trainable_only=False) for parameter statistics
 
-LoRA integration (clarified):
+LoRA integration:
 - If cfg.use_lora is True, model is wrapped with LoRA using peft (must be installed).
 - lora_r, lora_alpha, lora_dropout, lora_target_modules are all configurable from TrainConfig.
 - For new model families, check target_modules carefully (often 'q_proj', 'v_proj' for attention).
-- If peft is not installed, ImportError will be raised (explicit check).
+- If peft is not installed, ImportError will be raised.
 
 Config tips:
 - All training hyperparameters are controlled via TrainConfig dataclass (src/config.py).
@@ -43,19 +43,19 @@ Caveats:
 Intended for quick experiment scaffolding.
 """
 import os
-from typing import Optional
-from src.config import TrainConfig
-
+from typing import Any, Optional
+import torch
 from transformers import (
     Trainer, TrainingArguments, AutoModelForCausalLM, AutoTokenizer
 )
+from src.config import TrainConfig
+
 try:
     from peft import get_peft_model, LoraConfig
     PEFT_AVAILABLE = True
 except ImportError:
     PEFT_AVAILABLE = False
 
-import torch
 
 def create_lora_config(cfg: TrainConfig):
     """
@@ -134,9 +134,30 @@ class MinimalTrainer:
         train_dataset: tokenized dataset for training
         tokenizer: tokenizer instance
     Usage:
-        trainer = M
-... [truncated]
-th total_params, trainable_params, non_trainable_params
+        trainer = MinimalTrainer(cfg, train_dataset, tokenizer)
+        trainer.train()
+    """
+
+    def __init__(self, cfg: TrainConfig, train_dataset: Any, tokenizer: Any):
+        self.cfg = cfg
+        self.model, self.tokenizer = setup_model_and_tokenizer(cfg)
+        self.args = get_training_args(cfg)
+        self.trainer = Trainer(
+            model=self.model,
+            args=self.args,
+            train_dataset=train_dataset,
+            tokenizer=tokenizer,
+        )
+
+    def train(self):
+        resume = self.cfg.resume_from if self.cfg.resume_from else None
+        return self.trainer.train(resume_from_checkpoint=resume)
+
+
+def count_model_parameters(model: torch.nn.Module, trainable_only: bool = False) -> dict:
+    """
+    Counts total, trainable, and non-trainable parameters of a model.
+    Returns a dict with total_params, trainable_params, non_trainable_params.
     """
     total = 0
     trainable = 0
