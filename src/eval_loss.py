@@ -1,15 +1,20 @@
 """
-Held-out loss evaluation utility for HuggingFace Trainer.
+Held-out loss and perplexity evaluation utilities for HuggingFace Trainer.
 
 Provides:
 - eval_loss_on_dataset: runs evaluation on a held-out dataset (e.g. validation split) and returns average loss.
+- compute_perplexity: calculates perplexity from cross-entropy loss.
 
 Usage Example:
     from transformers import Trainer
-    loss = eval_loss_on_dataset(trainer, eval_dataset)
+    from src.eval_loss import eval_loss_on_dataset, compute_perplexity
 
-Use to track loss before/after fine-tuning for comparison.
+    loss = eval_loss_on_dataset(trainer, eval_dataset)
+    ppl = compute_perplexity(loss)
+
+Use to track loss and perplexity before/after fine-tuning for comparison.
 """
+import math
 from typing import Any
 from transformers import Trainer
 
@@ -26,3 +31,20 @@ def eval_loss_on_dataset(trainer: Trainer, eval_dataset: Any) -> float:
     result = trainer.evaluate(eval_dataset=eval_dataset)
     # 'eval_loss' is standard key in Trainer output
     return result.get('eval_loss', float('nan'))
+
+
+def compute_perplexity(loss: float) -> float:
+    """
+    Computes perplexity from evaluation loss.
+    Args:
+        loss: Cross-entropy loss value (float)
+    Returns:
+        Perplexity value (math.exp(loss)). Returns float('nan') for NaN input,
+        or float('inf') on overflow.
+    """
+    if math.isnan(loss):
+        return float('nan')
+    try:
+        return math.exp(loss)
+    except OverflowError:
+        return float('inf')
