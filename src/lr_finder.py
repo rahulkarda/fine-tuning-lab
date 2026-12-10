@@ -43,11 +43,15 @@ def learning_rate_finder(
     """
     losses = {}
     original_lr = trainer.args.learning_rate
+
+    if getattr(trainer, "optimizer", None) is None and hasattr(trainer, "create_optimizer"):
+        trainer.create_optimizer()
+
     for lr in lr_range:
         trainer.args.learning_rate = lr
         trainer.model.train()
         # Reset optimizer state to start fresh for each lr
-        if hasattr(trainer, 'optimizer') and trainer.optimizer is not None:
+        if getattr(trainer, "optimizer", None) is not None:
             for param_group in trainer.optimizer.param_groups:
                 param_group['lr'] = lr
         step_losses = []
@@ -59,14 +63,20 @@ def learning_rate_finder(
             loss = outputs.loss
             step_losses.append(loss.item())
             loss.backward()
-            trainer.optimizer.step()
-            trainer.optimizer.zero_grad()
+            if trainer.optimizer is not None:
+                trainer.optimizer.step()
+                trainer.optimizer.zero_grad()
         if step_losses:
             avg_loss = sum(step_losses) / len(step_losses)
         else:
             avg_loss = float('nan')
         losses[lr] = avg_loss
+
     trainer.args.learning_rate = original_lr
+    if getattr(trainer, "optimizer", None) is not None:
+        for param_group in trainer.optimizer.param_groups:
+            param_group['lr'] = original_lr
+
     # Optionally plot
     if plot:
         try:
