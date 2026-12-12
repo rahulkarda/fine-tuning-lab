@@ -15,7 +15,7 @@ Fields:
 - lora_r: LoRA rank (adaptation capacity)
 - lora_alpha: LoRA scaling factor
 - lora_dropout: Dropout probability for LoRA layers
-- lora_target_modules: Tuple of module names to apply LoRA (e.g. ('q_proj', 'v_proj'))
+- lora_target_modules: Tuple of module names to apply LoRA (e.g. ('q_proj', 'k_proj', 'v_proj', 'o_proj'))
 - warmup_ratio: Fraction of total steps for learning rate warmup
 - weight_decay: Weight decay regularization
 - resume_from: Optional checkpoint path to resume training
@@ -49,8 +49,8 @@ class TrainConfig:
     lora_r: int = 64  # increased rank for more adaptation capacity (was 32)
     lora_alpha: int = 64  # increased alpha for more adaptation capacity (was 32)
     lora_dropout: float = 0.1  # reduced dropout for stability
-    lora_target_modules: tuple = ("q_proj", "v_proj")
+    lora_target_modules: tuple = ("q_proj", "k_proj", "v_proj", "o_proj")  # target all attention projections
     warmup_ratio: float = 0.02  # reduced warmup ratio for faster convergence
-    weight_decay: float = 0.0
+    weight_decay: float = 0.01  # default weight decay regularization
     resume_from: Optional[str] = None
     gradient_checkpointing: bool = False  # new toggle
