@@ -18,6 +18,7 @@ Fields:
 - lora_target_modules: Tuple of module names to apply LoRA (e.g. ('q_proj', 'k_proj', 'v_proj', 'o_proj'))
 - warmup_ratio: Fraction of total steps for learning rate warmup
 - weight_decay: Weight decay regularization
+- lr_scheduler_type: Learning rate scheduler strategy (e.g. 'cosine', 'linear')
 - resume_from: Optional checkpoint path to resume training
 - gradient_checkpointing: Toggle for memory-efficient gradient checkpointing
 
@@ -47,10 +48,11 @@ class TrainConfig:
     seed: int = 42
     use_lora: bool = True
     lora_r: int = 64  # increased rank for more adaptation capacity (was 32)
-    lora_alpha: int = 64  # increased alpha for more adaptation capacity (was 32)
+    lora_alpha: int = 128  # set alpha to 2x rank for standard LoRA scaling ratio
     lora_dropout: float = 0.1  # reduced dropout for stability
     lora_target_modules: tuple = ("q_proj", "k_proj", "v_proj", "o_proj")  # target all attention projections
     warmup_ratio: float = 0.02  # reduced warmup ratio for faster convergence
     weight_decay: float = 0.01  # default weight decay regularization
+    lr_scheduler_type: str = "cosine"  # cosine learning rate schedule
     resume_from: Optional[str] = None
-    gradient_checkpointing: bool = False  # new toggle
+    gradient_checkpointing: bool = True  # enable gradient checkpointing by default for memory savings
