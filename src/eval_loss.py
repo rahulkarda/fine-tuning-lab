@@ -5,14 +5,16 @@ Provides:
 - eval_loss_on_dataset: runs evaluation on a held-out dataset (e.g. validation split) and returns average loss.
 - compute_perplexity: calculates perplexity from cross-entropy loss.
 - compute_bits_per_token: converts cross-entropy loss from nats to bits per token.
+- compute_loss_from_perplexity: converts perplexity value back to cross-entropy loss in nats.
 
 Usage Example:
     from transformers import Trainer
-    from src.eval_loss import eval_loss_on_dataset, compute_perplexity, compute_bits_per_token
+    from src.eval_loss import eval_loss_on_dataset, compute_perplexity, compute_bits_per_token, compute_loss_from_perplexity
 
     loss = eval_loss_on_dataset(trainer, eval_dataset)
     ppl = compute_perplexity(loss)
     bpt = compute_bits_per_token(loss)
+    recovered_loss = compute_loss_from_perplexity(ppl)
 
 Use to track loss, perplexity, and bits-per-token before/after fine-tuning for comparison.
 """
@@ -63,3 +65,17 @@ def compute_bits_per_token(loss: float) -> float:
     if math.isnan(loss):
         return float('nan')
     return loss / math.log(2)
+
+
+def compute_loss_from_perplexity(perplexity: float) -> float:
+    """
+    Computes cross-entropy loss in nats from perplexity.
+    Args:
+        perplexity: Perplexity value (float)
+    Returns:
+        Cross-entropy loss in nats (math.log(perplexity)).
+        Returns float('nan') for NaN or non-positive input.
+    """
+    if math.isnan(perplexity) or perplexity <= 0:
+        return float('nan')
+    return math.log(perplexity)
