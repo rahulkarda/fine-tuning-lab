@@ -1,3 +1,14 @@
+"""
+Command-line interface for experiment management and dataset analysis.
+
+Provides subcommands:
+- train: loads experiment config YAML and executes or dry-runs a training job.
+- stats: computes summary metrics and statistics for dataset specified in config.
+
+Usage:
+    python -m src.cli train --config configs/my_experiment.yaml [--dry]
+    python -m src.cli stats --config configs/my_experiment.yaml
+"""
 import argparse
 import sys
 from src.yaml_config_loader import load_train_config_from_yaml
