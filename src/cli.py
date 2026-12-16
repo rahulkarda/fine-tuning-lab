@@ -51,7 +51,8 @@ def handle_stats(args: argparse.Namespace) -> None:
         print(stats)
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
+    """Build and configure the command-line argument parser."""
     parser = argparse.ArgumentParser(
         description="fine-tuning-lab: CLI entrypoint for experiment management"
     )
@@ -73,6 +74,7 @@ def main():
         action="store_true",
         help="Print config and exit (no training)"
     )
+    train_parser.set_defaults(func=handle_train)
 
     # stats command
     stats_parser = subparsers.add_parser(
@@ -85,13 +87,16 @@ def main():
         required=True,
         help="Path to experiment config YAML"
     )
+    stats_parser.set_defaults(func=handle_stats)
 
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
     args = parser.parse_args()
-
-    if args.command == "train":
-        handle_train(args)
-    elif args.command == "stats":
-        handle_stats(args)
+    if hasattr(args, "func"):
+        args.func(args)
     else:
         parser.print_help()
 
