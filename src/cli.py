@@ -10,7 +10,6 @@ Usage:
     python -m src.cli stats --config configs/my_experiment.yaml
 """
 import argparse
-import sys
 from src.yaml_config_loader import load_train_config_from_yaml
 
 
@@ -25,7 +24,7 @@ def handle_train(args: argparse.Namespace) -> None:
         print(cfg)
 
     if args.dry:
-        sys.exit(0)
+        return
 
     print("Training run stub (actual training not implemented in CLI yet).")
     # Placeholder: integrate MinimalTrainer etc
