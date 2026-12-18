@@ -38,6 +38,21 @@ python -m src.cli stats --config configs/my_experiment.yaml
 - Loads dataset from path specified in config
 - Prints token length distribution, label balance, and other stats
 
+## Hyperparameter Tuning
+
+Utilities for sweeping learning rates and LoRA rank parameters before launching full training runs:
+
+```python
+from src.lr_finder import learning_rate_finder
+from src.sweep_lora_rank import sweep_lora_rank
+
+# Sweep candidate learning rates on a training step window
+lr_results = learning_rate_finder(trainer, train_dataset, lr_range=[1e-5, 5e-5, 1e-4], num_steps=50)
+
+# Generate config variants sweeping LoRA rank (alpha scaled proportionally)
+rank_configs = sweep_lora_rank(base_config, ranks=[8, 16, 32, 64])
+```
+
 ## Modules & Evaluation Tools
 
 - **`src.config` / `src.yaml_config_loader`**: Dataclass-based training configuration with YAML loading and parsing.
