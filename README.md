@@ -53,6 +53,21 @@ lr_results = learning_rate_finder(trainer, train_dataset, lr_range=[1e-5, 5e-5, 
 rank_configs = sweep_lora_rank(base_config, ranks=[8, 16, 32, 64])
 ```
 
+## Evaluation Metrics
+
+Utilities in `src.eval_loss` compute and convert evaluation metrics on held-out datasets:
+
+```python
+from src.eval_loss import compute_perplexity, compute_bits_per_token, compute_bits_per_token_from_perplexity
+
+loss = 1.5
+ppl = compute_perplexity(loss)                       # exp(1.5) -> 4.48
+bpt = compute_bits_per_token(loss)                   # 1.5 / ln(2) -> 2.16
+bpt_from_ppl = compute_bits_per_token_from_perplexity(ppl)  # log2(4.48) -> 2.16
+```
+
+Bidirectional conversion helpers allow converting between cross-entropy loss (nats), perplexity, and bits per token for standard benchmark comparison.
+
 ## Modules & Evaluation Tools
 
 - **`src.config` / `src.yaml_config_loader`**: Dataclass-based training configuration with YAML loading and parsing.
