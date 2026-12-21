@@ -15,7 +15,7 @@ Fields:
 - lora_r: LoRA rank (adaptation capacity)
 - lora_alpha: LoRA scaling factor
 - lora_dropout: Dropout probability for LoRA layers
-- lora_target_modules: Tuple of module names to apply LoRA (e.g. ('q_proj', 'k_proj', 'v_proj', 'o_proj'))
+- lora_target_modules: Tuple of module names to apply LoRA
 - warmup_ratio: Fraction of total steps for learning rate warmup
 - weight_decay: Weight decay regularization
 - lr_scheduler_type: Learning rate scheduler strategy (e.g. 'cosine', 'linear')
@@ -29,10 +29,9 @@ Typical usage:
     cfg.base_model = 'Qwen/Qwen1.5-0.5B'
     cfg.dataset_path = 'data/qwen.jsonl'
     # Pass cfg to trainer or CLI
-
 """
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
+from typing import Optional, Tuple
 
 
 @dataclass
@@ -40,19 +39,27 @@ class TrainConfig:
     base_model: str = "microsoft/Phi-3-mini-4k-instruct"
     dataset_path: str = "data/train.jsonl"
     output_dir: str = "outputs/run"
-    epochs: int = 2  # reduced default epochs for faster runs
-    learning_rate: float = 5e-5  # reduced learning rate for quick adaptation
-    batch_size: int = 8  # increased batch size for stability on Phi-3-mini
-    grad_accum_steps: int = 2  # reduced grad accum steps for more frequent optimizer updates
-    max_seq_length: int = 4096  # increased default for longer context
+    epochs: int = 3
+    learning_rate: float = 1e-4
+    batch_size: int = 4
+    grad_accum_steps: int = 4
+    max_seq_length: int = 2048
     seed: int = 42
     use_lora: bool = True
-    lora_r: int = 64  # increased rank for more adaptation capacity (was 32)
-    lora_alpha: int = 128  # set alpha to 2x rank for standard LoRA scaling ratio
-    lora_dropout: float = 0.1  # reduced dropout for stability
-    lora_target_modules: tuple = ("q_proj", "k_proj", "v_proj", "o_proj")  # target all attention projections
-    warmup_ratio: float = 0.02  # reduced warmup ratio for faster convergence
-    weight_decay: float = 0.01  # default weight decay regularization
-    lr_scheduler_type: str = "cosine"  # cosine learning rate schedule
+    lora_r: int = 16
+    lora_alpha: int = 32
+    lora_dropout: float = 0.05
+    lora_target_modules: Tuple[str, ...] = (
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+    )
+    warmup_ratio: float = 0.03
+    weight_decay: float = 0.01
+    lr_scheduler_type: str = "cosine"
     resume_from: Optional[str] = None
-    gradient_checkpointing: bool = True  # enable gradient checkpointing by default for memory savings
+    gradient_checkpointing: bool = True
