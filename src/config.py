@@ -21,6 +21,8 @@ Fields:
 - lr_scheduler_type: Learning rate scheduler strategy (e.g. 'cosine', 'linear')
 - resume_from: Optional checkpoint path to resume training
 - gradient_checkpointing: Toggle for memory-efficient gradient checkpointing
+- logging_steps: Number of update steps between logging events
+- save_steps: Number of update steps between saving checkpoints
 
 Typical usage:
     from src.config import TrainConfig
@@ -40,9 +42,9 @@ class TrainConfig:
     dataset_path: str = "data/train.jsonl"
     output_dir: str = "outputs/run"
     epochs: int = 3
-    learning_rate: float = 1e-4
-    batch_size: int = 4
-    grad_accum_steps: int = 4
+    learning_rate: float = 2e-4
+    batch_size: int = 2
+    grad_accum_steps: int = 8
     max_seq_length: int = 2048
     seed: int = 42
     use_lora: bool = True
@@ -58,8 +60,10 @@ class TrainConfig:
         "up_proj",
         "down_proj",
     )
-    warmup_ratio: float = 0.03
+    warmup_ratio: float = 0.05
     weight_decay: float = 0.01
     lr_scheduler_type: str = "cosine"
     resume_from: Optional[str] = None
     gradient_checkpointing: bool = True
+    logging_steps: int = 10
+    save_steps: int = 100
