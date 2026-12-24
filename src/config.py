@@ -42,9 +42,9 @@ class TrainConfig:
     dataset_path: str = "data/train.jsonl"
     output_dir: str = "outputs/run"
     epochs: int = 3
-    learning_rate: float = 2e-4
+    learning_rate: float = 1e-4
     batch_size: int = 2
-    grad_accum_steps: int = 8
+    grad_accum_steps: int = 16
     max_seq_length: int = 2048
     seed: int = 42
     use_lora: bool = True
@@ -60,7 +60,7 @@ class TrainConfig:
         "up_proj",
         "down_proj",
     )
-    warmup_ratio: float = 0.05
+    warmup_ratio: float = 0.03
     weight_decay: float = 0.01
     lr_scheduler_type: str = "cosine"
     resume_from: Optional[str] = None
