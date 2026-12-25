@@ -38,6 +38,20 @@ python -m src.cli stats --config configs/my_experiment.yaml
 - Loads dataset from path specified in config
 - Prints token length distribution, label balance, and other stats
 
+## Configuration
+
+Training configurations are defined using the `TrainConfig` dataclass (`src/config.py`) and can be loaded from YAML files via `src.yaml_config_loader`:
+
+```python
+from src.yaml_config_loader import load_train_config_from_yaml
+
+# Load experiment configuration from YAML
+cfg = load_train_config_from_yaml("configs/phi3_instruct.yaml")
+print(cfg.base_model, cfg.learning_rate, cfg.use_lora)
+```
+
+Config files support customizing base model selection, sequence length, batching parameters, learning rate schedules, and LoRA adaptation settings (`lora_r`, `lora_alpha`, `lora_target_modules`).
+
 ## Hyperparameter Tuning
 
 Utilities for sweeping learning rates and LoRA rank parameters before launching full training runs:
