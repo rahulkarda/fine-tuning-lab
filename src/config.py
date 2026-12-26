@@ -22,6 +22,7 @@ Fields:
 - resume_from: Optional checkpoint path to resume training
 - gradient_checkpointing: Toggle for memory-efficient gradient checkpointing
 - logging_steps: Number of update steps between logging events
+- eval_steps: Number of update steps between evaluation events
 - save_steps: Number of update steps between saving checkpoints
 
 Typical usage:
@@ -66,4 +67,5 @@ class TrainConfig:
     resume_from: Optional[str] = None
     gradient_checkpointing: bool = True
     logging_steps: int = 10
+    eval_steps: int = 50
     save_steps: int = 100
