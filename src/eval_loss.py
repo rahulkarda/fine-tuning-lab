@@ -9,6 +9,7 @@ Provides:
 - compute_perplexity_from_bits_per_token: converts bits per token back to perplexity.
 - compute_loss_from_bits_per_token: converts bits per token back to cross-entropy loss in nats.
 - compute_bits_per_token_from_perplexity: converts perplexity to bits per token.
+- compute_eval_metrics: bundle loss, perplexity, and bits per token into a single dictionary.
 
 Usage Example:
     from transformers import Trainer
@@ -20,20 +21,17 @@ Usage Example:
         compute_perplexity_from_bits_per_token,
         compute_loss_from_bits_per_token,
         compute_bits_per_token_from_perplexity,
+        compute_eval_metrics,
     )
 
     loss = eval_loss_on_dataset(trainer, eval_dataset)
-    ppl = compute_perplexity(loss)
-    bpt = compute_bits_per_token(loss)
-    recovered_loss = compute_loss_from_perplexity(ppl)
-    recovered_ppl = compute_perplexity_from_bits_per_token(bpt)
-    loss_from_bpt = compute_loss_from_bits_per_token(bpt)
-    bpt_from_ppl = compute_bits_per_token_from_perplexity(ppl)
+    metrics = compute_eval_metrics(loss)
+    # metrics -> {'eval_loss': 1.5, 'perplexity': 4.48, 'bits_per_token': 2.16}
 
 Use to track loss, perplexity, and bits-per-token before/after fine-tuning for comparison.
 """
 import math
-from typing import Any
+from typing import Any, Dict
 from transformers import Trainer
 
 
@@ -138,3 +136,18 @@ def compute_bits_per_token_from_perplexity(perplexity: float) -> float:
     if math.isnan(perplexity) or perplexity <= 0:
         return float('nan')
     return math.log2(perplexity)
+
+
+def compute_eval_metrics(loss: float) -> Dict[str, float]:
+    """
+    Computes standard evaluation metrics (eval_loss, perplexity, bits_per_token) from loss.
+    Args:
+        loss: Cross-entropy loss value in nats (float)
+    Returns:
+        Dict with keys 'eval_loss', 'perplexity', 'bits_per_token'.
+    """
+    return {
+        "eval_loss": loss,
+        "perplexity": compute_perplexity(loss),
+        "bits_per_token": compute_bits_per_token(loss),
+    }
