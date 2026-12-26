@@ -10,6 +10,7 @@ Provides:
 - compute_loss_from_bits_per_token: converts bits per token back to cross-entropy loss in nats.
 - compute_bits_per_token_from_perplexity: converts perplexity to bits per token.
 - compute_eval_metrics: bundle loss, perplexity, and bits per token into a single dictionary.
+- compare_eval_metrics: computes deltas and relative improvement between baseline and tuned evaluations.
 
 Usage Example:
     from transformers import Trainer
@@ -22,11 +23,15 @@ Usage Example:
         compute_loss_from_bits_per_token,
         compute_bits_per_token_from_perplexity,
         compute_eval_metrics,
+        compare_eval_metrics,
     )
 
     loss = eval_loss_on_dataset(trainer, eval_dataset)
     metrics = compute_eval_metrics(loss)
     # metrics -> {'eval_loss': 1.5, 'perplexity': 4.48, 'bits_per_token': 2.16}
+
+    comparison = compare_eval_metrics(base_loss=2.0, tuned_loss=1.5)
+    # comparison -> {'loss_delta': 0.5, 'ppl_reduction_pct': ...}
 
 Use to track loss, perplexity, and bits-per-token before/after fine-tuning for comparison.
 """
@@ -150,4 +155,38 @@ def compute_eval_metrics(loss: float) -> Dict[str, float]:
         "eval_loss": loss,
         "perplexity": compute_perplexity(loss),
         "bits_per_token": compute_bits_per_token(loss),
+    }
+
+
+def compare_eval_metrics(base_loss: float, tuned_loss: float) -> Dict[str, float]:
+    """
+    Computes comparative metrics between baseline and fine-tuned model evaluation.
+    Args:
+        base_loss: Cross-entropy loss of the baseline model.
+        tuned_loss: Cross-entropy loss of the fine-tuned model.
+    Returns:
+        Dict containing:
+            - 'base_loss': baseline loss
+            - 'tuned_loss': fine-tuned loss
+            - 'loss_delta': base_loss - tuned_loss (positive indicates improvement)
+            - 'base_perplexity': baseline perplexity
+            - 'tuned_perplexity': fine-tuned perplexity
+            - 'perplexity_reduction_pct': percentage reduction in perplexity
+    """
+    base_ppl = compute_perplexity(base_loss)
+    tuned_ppl = compute_perplexity(tuned_loss)
+    loss_delta = base_loss - tuned_loss
+
+    if math.isnan(base_ppl) or math.isnan(tuned_ppl) or math.isinf(base_ppl) or base_ppl <= 0:
+        ppl_reduction_pct = float('nan')
+    else:
+        ppl_reduction_pct = ((base_ppl - tuned_ppl) / base_ppl) * 100.0
+
+    return {
+        "base_loss": base_loss,
+        "tuned_loss": tuned_loss,
+        "loss_delta": loss_delta,
+        "base_perplexity": base_ppl,
+        "tuned_perplexity": tuned_ppl,
+        "perplexity_reduction_pct": ppl_reduction_pct,
     }
