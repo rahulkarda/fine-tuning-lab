@@ -4,10 +4,12 @@ Command-line interface for experiment management and dataset analysis.
 Provides subcommands:
 - train: loads experiment config YAML and executes or dry-runs a training job.
 - stats: computes summary metrics and statistics for dataset specified in config.
+- eval: loads experiment config YAML and runs evaluation on evaluation dataset.
 
 Usage:
     python -m src.cli train --config configs/my_experiment.yaml [--dry]
     python -m src.cli stats --config configs/my_experiment.yaml
+    python -m src.cli eval --config configs/my_experiment.yaml
 """
 import argparse
 from src.yaml_config_loader import load_train_config_from_yaml
@@ -50,6 +52,14 @@ def handle_stats(args: argparse.Namespace) -> None:
         print(stats)
 
 
+def handle_eval(args: argparse.Namespace) -> None:
+    """Handler for the 'eval' CLI command."""
+    cfg = load_train_config_from_yaml(args.config)
+    print(f"Loaded config for evaluation: {cfg.base_model}")
+    print(f"Dataset path: {cfg.dataset_path}")
+    print("Evaluation stub (actual evaluation not implemented in CLI yet).")
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build and configure the command-line argument parser."""
     parser = argparse.ArgumentParser(
@@ -87,6 +97,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to experiment config YAML"
     )
     stats_parser.set_defaults(func=handle_stats)
+
+    # eval command
+    eval_parser = subparsers.add_parser(
+        "eval",
+        help="Run evaluation on dataset specified in config YAML"
+    )
+    eval_parser.add_argument(
+        "--config",
+        type=str,
+        required=True,
+        help="Path to experiment config YAML"
+    )
+    eval_parser.set_defaults(func=handle_eval)
 
     return parser
 
