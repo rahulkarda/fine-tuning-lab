@@ -61,7 +61,7 @@ class TrainConfig:
         "up_proj",
         "down_proj",
     )
-    warmup_ratio: float = 0.03
+    warmup_ratio: float = 0.05
     weight_decay: float = 0.01
     lr_scheduler_type: str = "cosine"
     resume_from: Optional[str] = None
