@@ -4,22 +4,26 @@ Learning rate finder utility for fine-tuning setup.
 Provides:
 - learning_rate_finder: sweeps a sequence of candidate learning rates over a set
   number of steps, recording average loss per learning rate to help select an optimal LR.
+- suggest_learning_rate: analyzes learning rate sweep results and returns the learning
+  rate associated with the minimum average loss.
 
 Usage Example:
-    from src.lr_finder import learning_rate_finder
+    from src.lr_finder import learning_rate_finder, suggest_learning_rate
 
     lrs = [1e-6, 5e-6, 1e-5, 5e-5, 1e-4]
     results = learning_rate_finder(trainer, train_dataset, lr_range=lrs, num_steps=50)
-    print("LR sweep results:", results)
+    best_lr = suggest_learning_rate(results)
+    print("Best LR:", best_lr)
 
 Caveats:
 - Mutates trainer.args.learning_rate during sweep and restores original value when finished.
 - Resets optimizer learning rate per candidate value.
 - Optional plotting requires matplotlib.
 """
+import math
 import torch
 from transformers import Trainer
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 
 def _set_optimizer_lr(trainer: Trainer, lr: float) -> None:
@@ -73,7 +77,7 @@ def learning_rate_finder(
     lr_range: List[float],
     num_steps: int = 100,
     plot: bool = False
-) -> Dict[str, float]:
+) -> Dict[float, float]:
     """
     Minimal learning rate finder utility.
     Sweeps learning rate values over lr_range, runs for num_steps, records loss.
@@ -104,3 +108,24 @@ def learning_rate_finder(
         _plot_lr_results(losses)
 
     return losses
+
+
+def suggest_learning_rate(lr_results: Dict[float, float]) -> Optional[float]:
+    """
+    Analyzes learning rate sweep results and returns the learning rate with minimum valid loss.
+
+    Args:
+        lr_results: Dictionary mapping learning rate floats to recorded loss floats.
+
+    Returns:
+        The learning rate float corresponding to the lowest non-NaN/non-Inf loss,
+        or None if no valid loss values exist in lr_results.
+    """
+    valid_results = {
+        lr: loss
+        for lr, loss in lr_results.items()
+        if loss is not None and not math.isnan(loss) and not math.isinf(loss)
+    }
+    if not valid_results:
+        return None
+    return min(valid_results, key=lambda k: valid_results[k])
