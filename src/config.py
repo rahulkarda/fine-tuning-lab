@@ -46,7 +46,7 @@ class TrainConfig:
     learning_rate: float = 1e-4
     batch_size: int = 2
     grad_accum_steps: int = 16
-    max_seq_length: int = 2048
+    max_seq_length: int = 4096
     seed: int = 42
     use_lora: bool = True
     lora_r: int = 16
