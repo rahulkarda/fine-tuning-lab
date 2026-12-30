@@ -26,12 +26,9 @@ Fields:
 - save_steps: Number of update steps between saving checkpoints
 
 Typical usage:
-    from src.config import TrainConfig
+    from src.config import TrainConfig, compute_total_training_steps
     cfg = TrainConfig()
-    # Override fields as needed
-    cfg.base_model = 'Qwen/Qwen1.5-0.5B'
-    cfg.dataset_path = 'data/qwen.jsonl'
-    # Pass cfg to trainer or CLI
+    total_steps = compute_total_training_steps(cfg, num_samples=1000)
 """
 from dataclasses import dataclass
 from typing import Optional, Tuple
@@ -69,3 +66,26 @@ class TrainConfig:
     logging_steps: int = 10
     eval_steps: int = 50
     save_steps: int = 100
+
+
+def get_effective_batch_size(cfg: TrainConfig) -> int:
+    """Calculate effective batch size considering gradient accumulation steps."""
+    return cfg.batch_size * cfg.grad_accum_steps
+
+
+def compute_total_training_steps(cfg: TrainConfig, num_samples: int) -> int:
+    """
+    Calculate the total number of training optimization steps for a given dataset size.
+
+    Args:
+        cfg: TrainConfig instance.
+        num_samples: Total number of training dataset samples.
+
+    Returns:
+        Total number of optimizer update steps across all epochs.
+    """
+    effective_bs = get_effective_batch_size(cfg)
+    if num_samples <= 0 or effective_bs <= 0:
+        return 0
+    steps_per_epoch = (num_samples + effective_bs - 1) // effective_bs
+    return steps_per_epoch * cfg.epochs
