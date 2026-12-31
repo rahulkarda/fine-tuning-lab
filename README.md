@@ -38,6 +38,13 @@ python -m src.cli stats --config configs/my_experiment.yaml
 - Loads dataset from path specified in config
 - Prints token length distribution, label balance, and other stats
 
+Run dataset evaluation:
+
+```bash
+python -m src.cli eval --config configs/my_experiment.yaml
+```
+- Loads experiment config YAML and runs dataset evaluation
+
 ## Configuration
 
 Training configurations are defined using the `TrainConfig` dataclass (`src/config.py`) and can be loaded from YAML files via `src.yaml_config_loader`:
