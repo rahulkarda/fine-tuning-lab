@@ -6,6 +6,7 @@ from src.config import (
     TrainConfig,
     get_effective_batch_size,
     compute_total_training_steps,
+    compute_warmup_steps,
 )
 
 
@@ -36,6 +37,16 @@ class TestConfig(unittest.TestCase):
         cfg = TrainConfig()
         self.assertEqual(compute_total_training_steps(cfg, num_samples=0), 0)
         self.assertEqual(compute_total_training_steps(cfg, num_samples=-5), 0)
+
+    def test_compute_warmup_steps(self):
+        cfg = TrainConfig(warmup_ratio=0.1)
+        self.assertEqual(compute_warmup_steps(cfg, 100), 10)
+        self.assertEqual(compute_warmup_steps(cfg, 0), 0)
+        self.assertEqual(compute_warmup_steps(cfg, -10), 0)
+
+    def test_compute_warmup_steps_zero_ratio(self):
+        cfg = TrainConfig(warmup_ratio=0.0)
+        self.assertEqual(compute_warmup_steps(cfg, 100), 0)
 
 
 if __name__ == "__main__":

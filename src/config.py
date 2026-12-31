@@ -26,9 +26,10 @@ Fields:
 - save_steps: Number of update steps between saving checkpoints
 
 Typical usage:
-    from src.config import TrainConfig, compute_total_training_steps
+    from src.config import TrainConfig, compute_total_training_steps, compute_warmup_steps
     cfg = TrainConfig()
     total_steps = compute_total_training_steps(cfg, num_samples=1000)
+    warmup_steps = compute_warmup_steps(cfg, total_steps)
 """
 from dataclasses import dataclass
 from typing import Optional, Tuple
@@ -89,3 +90,19 @@ def compute_total_training_steps(cfg: TrainConfig, num_samples: int) -> int:
         return 0
     steps_per_epoch = (num_samples + effective_bs - 1) // effective_bs
     return steps_per_epoch * cfg.epochs
+
+
+def compute_warmup_steps(cfg: TrainConfig, total_steps: int) -> int:
+    """
+    Calculate the number of warmup steps based on warmup_ratio and total steps.
+
+    Args:
+        cfg: TrainConfig instance.
+        total_steps: Total number of optimization steps.
+
+    Returns:
+        Number of warmup steps as an integer.
+    """
+    if total_steps <= 0 or cfg.warmup_ratio <= 0.0:
+        return 0
+    return int(total_steps * cfg.warmup_ratio)
