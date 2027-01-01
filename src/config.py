@@ -64,9 +64,9 @@ class TrainConfig:
     lr_scheduler_type: str = "cosine"
     resume_from: Optional[str] = None
     gradient_checkpointing: bool = True
-    logging_steps: int = 10
-    eval_steps: int = 50
-    save_steps: int = 100
+    logging_steps: int = 5
+    eval_steps: int = 25
+    save_steps: int = 50
 
 
 def get_effective_batch_size(cfg: TrainConfig) -> int:
